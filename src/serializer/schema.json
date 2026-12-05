@@ -34,7 +34,8 @@
         "joints": {
           "type": "array",
           "items": { "$ref": "#Ref" }
-        }
+        },
+        "ticket": { "type": "string" }
       }
     },
     "Body": {
@@ -49,6 +50,8 @@
         "angle": { "type": "number" },
         "linearVelocity": { "$ref": "#Vec2" },
         "angularVelocity": { "type": "number" },
+        "mass": { "type": "number" },
+        "userData": { "type": "object" },
         "fixtures": {
           "type": "array",
           "items": { "$ref": "#Ref" }

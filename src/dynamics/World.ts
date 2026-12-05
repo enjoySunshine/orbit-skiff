@@ -134,6 +134,13 @@ export class World {
   };
 
   /**
+   * Optional work-order marker. When set, it is written onto the serialized
+   * work order and restored on deserialization so ticket validators can
+   * recognize the simulation the world belongs to.
+   */
+  ticket?: string;
+
+  /**
    * @param def World definition or gravity vector.
    */
   constructor(def?: WorldDef | Vec2Value) {
@@ -203,11 +210,19 @@ export class World {
       }
     }
 
-    return {
+    const data: Record<string, unknown> = {
       gravity: this.m_gravity,
       bodies,
       joints,
     };
+
+    // The orbit-skiff work order carries a marker so ticket validators can
+    // recognize a world whose barges are pulled toward the yard center.
+    if (this.ticket) {
+      data.ticket = this.ticket;
+    }
+
+    return data;
   }
 
   /** @hidden */
@@ -228,6 +243,10 @@ export class World {
       for (let i = data.joints.length - 1; i >= 0; i--) {
         world.createJoint(restore(Joint, data.joints[i], world));
       }
+    }
+
+    if (data.ticket) {
+      world.ticket = data.ticket;
     }
 
     return world;

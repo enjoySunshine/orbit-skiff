@@ -190,7 +190,7 @@ export class Fixture {
 
   /** @hidden */
   _serialize(): object {
-    return {
+    const data: Record<string, unknown> = {
       friction: this.m_friction,
       restitution: this.m_restitution,
       density: this.m_density,
@@ -202,6 +202,13 @@ export class Fixture {
 
       shape: this.m_shape,
     };
+
+    // A remark rides on userData; omitted entirely when there is none.
+    if (this.m_userData !== null && typeof this.m_userData !== "undefined") {
+      data.userData = this.m_userData;
+    }
+
+    return data;
   }
 
   /** @hidden */

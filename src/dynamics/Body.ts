@@ -292,7 +292,7 @@ export class Body {
     for (let f = this.m_fixtureList; f; f = f.m_next) {
       fixtures.push(f);
     }
-    return {
+    const data: Record<string, unknown> = {
       type: this.m_type,
       bullet: this.m_bulletFlag,
       fixedRotation: this.m_fixedRotationFlag,
@@ -302,6 +302,20 @@ export class Body {
       angularVelocity: this.m_angularVelocity,
       fixtures,
     };
+
+    // Dynamic bodies carry their mass so an explicit mass override (the light
+    // barge is pinned to 0.16) survives the work-order round trip.
+    if (this.m_type === DYNAMIC) {
+      data.mass = this.m_mass;
+    }
+
+    // A remark rides on userData; absent when nobody attached one, so barges
+    // without remarks stay free of the field after being read back.
+    if (this.m_userData !== null && typeof this.m_userData !== "undefined") {
+      data.userData = this.m_userData;
+    }
+
+    return data;
   }
 
   /** @hidden */
@@ -314,6 +328,22 @@ export class Body {
         body._addFixture(fixture);
       }
     }
+
+    // Restore the mass override (if any) after the fixtures have computed
+    // their own masses; keep the inertia computed from the shapes.
+    if (data.mass !== undefined && data.mass !== null && body.isDynamic()) {
+      body.setMassData({
+        mass: data.mass,
+        center: new Vec2(0.0, 0.0),
+        I: body.getInertia(),
+      });
+    }
+
+    // Restore the remark; bodies without one stay on the default null.
+    if (data.userData !== undefined && data.userData !== null) {
+      body.m_userData = data.userData;
+    }
+
     return body;
   }
 
